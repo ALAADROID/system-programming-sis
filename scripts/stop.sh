@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 # Stop Student Information System
-# TODO: Implement container and network cleanup.
 
 echo "Stopping Student Information System..."
