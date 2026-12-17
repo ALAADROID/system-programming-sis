@@ -66,3 +66,9 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+certs/ca-certificates.crt
