@@ -1,29 +1,43 @@
 # Student Information System (SIS)
 
-## Project Description
-An individual System Programming project developed using C++,
-Docker, Bash scripting, and PostgreSQL.
+An individual System Programming term project built with C++17, PostgreSQL, Docker and Bash.
 
-The application will provide a command-line interface (CLI)
-for managing student information.
-
-## Main Features
-- Add student records
-- List student records
-- Update student information
-- Delete student records
-- PostgreSQL database integration
+## Features
+- Add, list, update and delete student records.
+- PostgreSQL integration using libpqxx.
+- Input validation and exception handling.
+- Database integration tests.
+- Docker containers and Bash orchestration.
 
 ## Technologies
-- C++
-- Ubuntu
-- Docker
-- PostgreSQL
-- Bash
-- Git and GitHub
+C++17, CMake, PostgreSQL, libpqxx, Docker, Bash, GitHub Actions.
 
-## Project Status
-Currently in the initial planning and setup phase.
+## Quick Start
+```bash
+cp .env.example .env
+# Edit .env and set a secure password
+./scripts/start.sh
+docker exec -it sis-app ./build/sis-app
+```
 
-## Author
-Alaa Tahhan
+## Run Tests
+```bash
+docker exec sis-app ./build/sis-tests
+```
+
+## Management
+```bash
+./scripts/status.sh
+./scripts/stop.sh
+```
+
+**Warning:** `./scripts/reset.sh` permanently deletes the database volume and its data.
+
+## Docker Hub
+https://hub.docker.com/r/alaadroid/sis-project-app
+
+Available tags: `v1.0`, `latest`.
+
+## Documentation
+- [Installation Guide](INSTALL.md)
+- [User Manual](MANUAL.md)
