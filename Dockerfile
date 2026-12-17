@@ -1,8 +1,19 @@
-# Student Information System Dockerfile
-
 FROM ubuntu:22.04
 
-# TODO: Install required dependencies.
-# TODO: Copy the application source code.
-# TODO: Build the C++ application.
-# TODO: Configure the application startup command.
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
+
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+    ca-certificates g++ cmake pkg-config libpqxx-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY CMakeLists.txt .
+COPY include/ include/
+COPY src/ src/
+COPY tests/ tests/
+
+RUN cmake -S . -B build && cmake --build build
+
+CMD ["./build/sis-app"]

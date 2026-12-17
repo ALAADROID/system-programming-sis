@@ -71,3 +71,4 @@ Testing/
 .env
 .env.*
 !.env.example
+certs/ca-certificates.crt
