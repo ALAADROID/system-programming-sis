@@ -30,20 +30,41 @@ void Database::createTable() {
         "CREATE TABLE IF NOT EXISTS students ("
         "id SERIAL PRIMARY KEY, "
         "name VARCHAR(100) NOT NULL, "
-        "email VARCHAR(150) UNIQUE NOT NULL, "
-        "age INTEGER NOT NULL CHECK (age > 0 AND age <= 120)"
+        "surname VARCHAR(100) NOT NULL DEFAULT '', "
+        "department VARCHAR(100) NOT NULL DEFAULT '', "
+        "email VARCHAR(150) UNIQUE NOT NULL"
         ")"
+    );
+
+    txn.exec(
+        "ALTER TABLE students "
+        "ADD COLUMN IF NOT EXISTS surname VARCHAR(100) NOT NULL DEFAULT ''"
+    );
+
+    txn.exec(
+        "ALTER TABLE students "
+        "ADD COLUMN IF NOT EXISTS department VARCHAR(100) NOT NULL DEFAULT ''"
+    );
+
+    txn.exec(
+    "ALTER TABLE students DROP COLUMN IF EXISTS age"
     );
 
     txn.commit();
 }
 
-void Database::addStudent(const string& name, const string& email, int age) {
+void Database::addStudent(
+    const string& name,
+    const string& surname,
+    const string& department,
+    const string& email
+) {
     pqxx::work txn(connection_);
 
     txn.exec_params(
-        "INSERT INTO students (name, email, age) VALUES ($1, $2, $3)",
-        name, email, age
+        "INSERT INTO students (name, surname, department, email) "
+        "VALUES ($1, $2, $3, $4)",
+        name, surname, department, email
     );
 
     txn.commit();
@@ -53,7 +74,8 @@ void Database::listStudents() {
     pqxx::work txn(connection_);
 
     pqxx::result result = txn.exec(
-        "SELECT id, name, email, age FROM students ORDER BY id"
+        "SELECT id, name, surname, department, email "
+        "FROM students ORDER BY id"
     );
 
     if (result.empty()) {
@@ -63,8 +85,9 @@ void Database::listStudents() {
     for (const auto& row : result) {
         cout << "\nID: " << row["id"].as<int>()
              << "\nName: " << row["name"].as<string>()
+             << "\nSurname: " << row["surname"].as<string>()
+             << "\nDepartment: " << row["department"].as<string>()
              << "\nEmail: " << row["email"].as<string>()
-             << "\nAge: " << row["age"].as<int>()
              << "\n----------------------\n";
     }
 
@@ -72,13 +95,19 @@ void Database::listStudents() {
 }
 
 void Database::updateStudent(
-    int id, const string& name, const string& email, int age
+    int id,
+    const string& name,
+    const string& surname,
+    const string& department,
+    const string& email
 ) {
     pqxx::work txn(connection_);
 
     pqxx::result result = txn.exec_params(
-        "UPDATE students SET name = $1, email = $2, age = $3 WHERE id = $4",
-        name, email, age, id
+        "UPDATE students "
+        "SET name = $1, surname = $2, department = $3, email = $4 "
+        "WHERE id = $5",
+        name, surname, department, email, id
     );
 
     txn.commit();

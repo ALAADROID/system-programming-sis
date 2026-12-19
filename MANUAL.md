@@ -14,11 +14,19 @@ The application provides the following operations:
 2. List all students.
 3. Update a student.
 4. Delete a student.
-5. Exit.
+0. Exit.
+
+## Student Information
+Each student record contains:
+- ID (automatically generated)
+- Name
+- Surname
+- Department
+- Email
 
 ## Input Validation
+- Required text fields cannot be empty.
 - Email addresses must contain @.
-- Student age must be between 1 and 120.
 - Duplicate email addresses are rejected.
 
 ## Running Tests
@@ -36,7 +44,6 @@ Run ./scripts/reset.sh to remove the containers, network and database volume.
 Warning: Reset permanently deletes all stored student records.
 
 ## Database Persistence
-
 Student records are stored in a Docker named volume named
 `sis-postgres-data`.
 
@@ -45,7 +52,6 @@ the database volume, so student records remain available
 when the system starts again.
 
 ## Resetting and Data Safety
-
 Use `./scripts/reset.sh` only when you intentionally want
 to remove the database volume and permanently delete all
 stored student records.
