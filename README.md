@@ -51,4 +51,4 @@ Available tags: `v1.0`, `latest`.
 - If environment variables are missing, verify that `.env` exists and
   contains the required database settings.
 - If the application image is outdated, rebuild it using:
-  `docker build -t sis-app:latest .`
+  `./scripts/start.sh`

@@ -78,16 +78,16 @@ int main() {
                 switch (choice) {
                     case 1: {
                         string name = readText("Enter name: ");
+                        string surname = readText("Enter surname: ");
+                        string department = readText("Enter department: ");
                         string email = readText("Enter email: ");
-                        int age = readInt("Enter age: ");
 
-                        if (email.find('@') == string::npos ||
-                            age < 1 || age > 120) {
-                            cout << "Invalid email or age.\n";
+                        if (email.find('@') == string::npos) {
+                            cout << "Invalid email.\n";
                             break;
                         }
 
-                        db.addStudent(name, email, age);
+                        db.addStudent(name, surname, department, email);
                         cout << "Student added successfully!\n";
                         break;
                     }
@@ -99,16 +99,16 @@ int main() {
                     case 3: {
                         int id = readInt("Enter student ID: ");
                         string name = readText("Enter new name: ");
+                        string surname = readText("Enter new surname: ");
+                        string department = readText("Enter new department: ");
                         string email = readText("Enter new email: ");
-                        int age = readInt("Enter new age: ");
 
-                        if (email.find('@') == string::npos ||
-                            age < 1 || age > 120) {
-                            cout << "Invalid email or age.\n";
+                        if (email.find('@') == string::npos) {
+                            cout << "Invalid email.\n";
                             break;
                         }
 
-                        db.updateStudent(id, name, email, age);
+                        db.updateStudent(id, name, surname, department, email);
                         break;
                     }
 
