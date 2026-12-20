@@ -1,7 +1,13 @@
 #include "database.hpp"
 #include <iostream>
+#include <string>
 
 using namespace std;
+
+// Simple logging function
+void logMessage(const string& level, const string& message) {
+    cerr << "[" << level << "] " << message << '\n';
+}
 
 Database::Database(
     const string& host,
@@ -17,6 +23,7 @@ Database::Database(
         " user=" + user +
         " password=" + password
     ) {
+    logMessage("INFO", "Database connection established.");
 }
 
 bool Database::isConnected() const {
@@ -46,11 +53,11 @@ void Database::createTable() {
         "ADD COLUMN IF NOT EXISTS department VARCHAR(100) NOT NULL DEFAULT ''"
     );
 
-    txn.exec(
-    "ALTER TABLE students DROP COLUMN IF EXISTS age"
-    );
+    txn.exec("ALTER TABLE students DROP COLUMN IF EXISTS age");
 
     txn.commit();
+
+    logMessage("INFO", "Students table initialized.");
 }
 
 void Database::addStudent(
@@ -68,6 +75,8 @@ void Database::addStudent(
     );
 
     txn.commit();
+
+    logMessage("INFO", "Student added successfully.");
 }
 
 void Database::listStudents() {
@@ -92,6 +101,8 @@ void Database::listStudents() {
     }
 
     txn.commit();
+
+    logMessage("INFO", "Student list retrieved.");
 }
 
 void Database::updateStudent(
@@ -112,10 +123,13 @@ void Database::updateStudent(
 
     txn.commit();
 
-    if (result.affected_rows() == 0)
+    if (result.affected_rows() == 0) {
         cout << "Student not found.\n";
-    else
+        logMessage("ERROR", "Student update failed: ID not found.");
+    } else {
         cout << "Student updated successfully!\n";
+        logMessage("INFO", "Student updated successfully.");
+    }
 }
 
 void Database::deleteStudent(int id) {
@@ -128,8 +142,11 @@ void Database::deleteStudent(int id) {
 
     txn.commit();
 
-    if (result.affected_rows() == 0)
+    if (result.affected_rows() == 0) {
         cout << "Student not found.\n";
-    else
+        logMessage("ERROR", "Student deletion failed: ID not found.");
+    } else {
         cout << "Student deleted successfully!\n";
+        logMessage("INFO", "Student deleted successfully.");
+    }
 }

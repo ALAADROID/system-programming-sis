@@ -181,6 +181,57 @@ int main() {
             txn.commit();
         }
 
+
+        // Test 6: Reject NULL student name
+        bool nullNameRejected = false;
+
+        try {
+            pqxx::work txn(conn);
+            txn.exec(
+                "INSERT INTO students "
+                "(name, surname, department, email) "
+                "VALUES (NULL, 'Test', 'Engineering', 'null-name@example.com')"
+            );
+            txn.commit();
+        } catch (const exception&) {
+            nullNameRejected = true;
+        }
+
+        check(nullNameRejected, "Reject NULL student name");
+
+        // Test 7: Reject NULL email
+        bool nullEmailRejected = false;
+
+        try {
+            pqxx::work txn(conn);
+            txn.exec(
+                "INSERT INTO students "
+                "(name, surname, department, email) "
+                "VALUES ('Test', 'Student', 'Engineering', NULL)"
+            );
+            txn.commit();
+        } catch (const exception&) {
+            nullEmailRejected = true;
+        }
+
+        check(nullEmailRejected, "Reject NULL email");
+
+        // Test 8: Reject name longer than 100 characters
+        bool longNameRejected = false;
+
+        try {
+            db.addStudent(
+                string(101, 'A'),
+                "Student",
+                "Engineering",
+                "long-name@example.com"
+            );
+        } catch (const exception&) {
+            longNameRejected = true;
+        }
+
+        check(longNameRejected, "Reject name longer than 100 characters");
+
         // Clean test records
         {
             pqxx::work txn(conn);
@@ -193,7 +244,7 @@ int main() {
             txn.commit();
         }
 
-        cout << "\nAll 5 database tests passed!\n";
+        cout << "\nAll 8 database tests passed!\n";
 
         return 0;
 
