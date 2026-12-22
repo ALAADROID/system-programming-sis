@@ -17,10 +17,24 @@ public:
     bool isConnected() const;
 
     void createTable();
-    void addStudent(const std::string& name, const std::string& email, int age);
+
+    void addStudent(
+        const std::string& name,
+        const std::string& surname,
+        const std::string& department,
+        const std::string& email
+    );
+
     void listStudents();
-    void updateStudent(int id, const std::string& name,
-                       const std::string& email, int age);
+
+    void updateStudent(
+        int id,
+        const std::string& name,
+        const std::string& surname,
+        const std::string& department,
+        const std::string& email
+    );
+
     void deleteStudent(int id);
 
 private:

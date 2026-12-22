@@ -41,3 +41,14 @@ Available tags: `v1.0`, `latest`.
 ## Documentation
 - [Installation Guide](INSTALL.md)
 - [User Manual](MANUAL.md)
+
+## Troubleshooting
+
+- If the application cannot connect to PostgreSQL, check the containers:
+  `./scripts/status.sh`
+- If the database is not ready, wait a few seconds and check its logs:
+  `docker logs sis-postgres`
+- If environment variables are missing, verify that `.env` exists and
+  contains the required database settings.
+- If the application image is outdated, rebuild it using:
+  `./scripts/start.sh`

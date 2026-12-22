@@ -52,28 +52,32 @@ int main() {
                 "DELETE FROM students WHERE email IN "
                 "('test-run@example.com', "
                 "'test-updated@example.com', "
-                "'invalid-age@example.com', "
-                "'high-age@example.com', "
                 "'duplicate@example.com')"
             );
             txn.commit();
         }
 
-        // Test 1: Add student
-        db.addStudent("Test Runner", "test-run@example.com", 21);
+        // Test 1: Add student with all required fields
+        db.addStudent(
+            "Test",
+            "Runner",
+            "Computer Engineering",
+            "test-run@example.com"
+        );
 
         {
             pqxx::work txn(conn);
             auto result = txn.exec(
-                "SELECT name, age FROM students "
-                "WHERE email = 'test-run@example.com'"
+                "SELECT name, surname, department, email "
+                "FROM students WHERE email = 'test-run@example.com'"
             );
 
             check(
                 result.size() == 1 &&
-                result[0]["name"].as<string>() == "Test Runner" &&
-                result[0]["age"].as<int>() == 21,
-                "Add student"
+                result[0]["name"].as<string>() == "Test" &&
+                result[0]["surname"].as<string>() == "Runner" &&
+                result[0]["department"].as<string>() == "Computer Engineering",
+                "Add student with all required fields"
             );
 
             txn.commit();
@@ -92,24 +96,26 @@ int main() {
 
             db.updateStudent(
                 id,
-                "Updated Runner",
-                "test-updated@example.com",
-                22
+                "Updated",
+                "Student",
+                "Software Engineering",
+                "test-updated@example.com"
             );
         }
 
         {
             pqxx::work txn(conn);
             auto result = txn.exec(
-                "SELECT name, age FROM students "
-                "WHERE email = 'test-updated@example.com'"
+                "SELECT name, surname, department "
+                "FROM students WHERE email = 'test-updated@example.com'"
             );
 
             check(
                 result.size() == 1 &&
-                result[0]["name"].as<string>() == "Updated Runner" &&
-                result[0]["age"].as<int>() == 22,
-                "Update student"
+                result[0]["name"].as<string>() == "Updated" &&
+                result[0]["surname"].as<string>() == "Student" &&
+                result[0]["department"].as<string>() == "Software Engineering",
+                "Update student fields"
             );
 
             txn.commit();
@@ -140,50 +146,22 @@ int main() {
             txn.commit();
         }
 
-        // Test 4: Reject age below 1
-        bool invalidAgeRejected = false;
-
-        try {
-            db.addStudent(
-                "Invalid Age",
-                "invalid-age@example.com",
-                0
-            );
-        } catch (const exception&) {
-            invalidAgeRejected = true;
-        }
-
-        check(invalidAgeRejected, "Reject age below 1");
-
-        // Test 5: Reject age above 120
-        bool highAgeRejected = false;
-
-        try {
-            db.addStudent(
-                "High Age",
-                "high-age@example.com",
-                121
-            );
-        } catch (const exception&) {
-            highAgeRejected = true;
-        }
-
-        check(highAgeRejected, "Reject age above 120");
-
-        // Test 6: Reject duplicate email
+        // Test 4: Reject duplicate email
         db.addStudent(
-            "First Student",
-            "duplicate@example.com",
-            20
+            "First",
+            "Student",
+            "Computer Engineering",
+            "duplicate@example.com"
         );
 
         bool duplicateRejected = false;
 
         try {
             db.addStudent(
-                "Second Student",
-                "duplicate@example.com",
-                25
+                "Second",
+                "Student",
+                "Software Engineering",
+                "duplicate@example.com"
             );
         } catch (const exception&) {
             duplicateRejected = true;
@@ -191,7 +169,7 @@ int main() {
 
         check(duplicateRejected, "Reject duplicate email");
 
-        // Test 7: Verify only one duplicate email record exists
+        // Test 5: Verify only one duplicate email record exists
         {
             pqxx::work txn(conn);
             auto result = txn.exec(
@@ -199,31 +177,60 @@ int main() {
                 "WHERE email = 'duplicate@example.com'"
             );
 
-            check(
-                result.size() == 1,
-                "Prevent duplicate records"
-            );
-
+            check(result.size() == 1, "Prevent duplicate records");
             txn.commit();
         }
 
-        // Test 8: Verify rejected ages were not inserted
-        {
+
+        // Test 6: Reject NULL student name
+        bool nullNameRejected = false;
+
+        try {
             pqxx::work txn(conn);
-            auto result = txn.exec(
-                "SELECT id FROM students "
-                "WHERE email IN "
-                "('invalid-age@example.com', "
-                "'high-age@example.com')"
+            txn.exec(
+                "INSERT INTO students "
+                "(name, surname, department, email) "
+                "VALUES (NULL, 'Test', 'Engineering', 'null-name@example.com')"
             );
-
-            check(
-                result.empty(),
-                "Invalid ages are not stored"
-            );
-
             txn.commit();
+        } catch (const exception&) {
+            nullNameRejected = true;
         }
+
+        check(nullNameRejected, "Reject NULL student name");
+
+        // Test 7: Reject NULL email
+        bool nullEmailRejected = false;
+
+        try {
+            pqxx::work txn(conn);
+            txn.exec(
+                "INSERT INTO students "
+                "(name, surname, department, email) "
+                "VALUES ('Test', 'Student', 'Engineering', NULL)"
+            );
+            txn.commit();
+        } catch (const exception&) {
+            nullEmailRejected = true;
+        }
+
+        check(nullEmailRejected, "Reject NULL email");
+
+        // Test 8: Reject name longer than 100 characters
+        bool longNameRejected = false;
+
+        try {
+            db.addStudent(
+                string(101, 'A'),
+                "Student",
+                "Engineering",
+                "long-name@example.com"
+            );
+        } catch (const exception&) {
+            longNameRejected = true;
+        }
+
+        check(longNameRejected, "Reject name longer than 100 characters");
 
         // Clean test records
         {
@@ -232,11 +239,8 @@ int main() {
                 "DELETE FROM students WHERE email IN "
                 "('test-run@example.com', "
                 "'test-updated@example.com', "
-                "'invalid-age@example.com', "
-                "'high-age@example.com', "
                 "'duplicate@example.com')"
             );
-
             txn.commit();
         }
 

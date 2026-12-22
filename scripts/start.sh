@@ -9,6 +9,7 @@ cd "$PROJECT_DIR"
 
 # Load environment variables
 set -a
+# shellcheck disable=SC1091
 source .env
 set +a
 
@@ -108,7 +109,9 @@ done
 
 # Build application image
 echo "Building C++ application image..."
-docker build -t "$APP_IMAGE" .
+DOCKER_BUILDKIT=1 docker build \
+    --secret id=host-ca,src=/etc/ssl/certs/ca-certificates.crt \
+    -t "$APP_IMAGE" .
 
 # Recreate application container
 if docker container inspect "$APP_CONTAINER" >/dev/null 2>&1; then
