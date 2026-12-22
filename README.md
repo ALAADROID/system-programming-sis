@@ -1,6 +1,15 @@
 # Student Information System (SIS)
 
-An individual System Programming term project built with C++17, PostgreSQL, Docker and Bash.
+![C++](https://img.shields.io/badge/C++-17-00599C)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-libpqxx-336791)
+![Docker](https://img.shields.io/badge/Docker-Compose%20%2F%20CLI-2496ED)
+![CMake](https://img.shields.io/badge/Build-CMake-064F8C)
+![Bash](https://img.shields.io/badge/Automation-Bash-4EAA25)
+![Release](https://img.shields.io/badge/Release-v1.0-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-blue)
+![University Project](https://img.shields.io/badge/University-System%20Programming-informational)
+
+An individual System Programming term project built with C++17, PostgreSQL (`libpqxx`), CMake, Docker, and Bash automation scripts, featuring CRUD student record management, input validation, integration tests, and containerized deployment.
 
 ## Features
 - Add, list, update and delete student records.
